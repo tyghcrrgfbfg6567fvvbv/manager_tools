@@ -1,0 +1,15 @@
+{
+  "tools": [],
+  "entries": [
+    {
+      "id": 1,
+      "date": "2026-02-12"
+    }
+  ],
+  "toolUsages": [],
+  "nextIds": {
+    "tools": 1,
+    "entries": 2,
+    "toolUsages": 1
+  }
+}
