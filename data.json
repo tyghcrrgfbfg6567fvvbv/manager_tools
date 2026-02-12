@@ -1,15 +1,37 @@
 {
-  "tools": [],
+  "tools": [
+    {
+      "name": "Hammer",
+      "class": "",
+      "room": "",
+      "id": 1,
+      "isActive": true
+    },
+    {
+      "name": "Wire cutter",
+      "class": "",
+      "room": "",
+      "id": 2,
+      "isActive": true
+    }
+  ],
   "entries": [
     {
       "id": 1,
       "date": "2026-02-12"
     }
   ],
-  "toolUsages": [],
+  "toolUsages": [
+    {
+      "id": 1,
+      "entryId": 1,
+      "toolId": 1,
+      "used": false
+    }
+  ],
   "nextIds": {
-    "tools": 1,
+    "tools": 3,
     "entries": 2,
-    "toolUsages": 1
+    "toolUsages": 2
   }
 }
