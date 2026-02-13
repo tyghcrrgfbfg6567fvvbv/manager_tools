@@ -59,23 +59,27 @@ export class JsonStorage implements IStorage {
     try {
       const headers: Record<string, string> = { "Content-Type": "application/json" };
       
-      // Use standard PUT for npoint.io updates as it is most commonly supported for bins
+      // Standard POST is the most basic and reliable for npoint.io bins
       const response = await fetch(this.npointUrl, {
-        method: "PUT",
+        method: "POST",
         headers,
         body: JSON.stringify(data)
       });
       
       if (!response.ok) {
-        // Fallback to POST if PUT is not allowed
-        if (response.status === 405 || response.status === 401) {
-          const postResponse = await fetch(this.npointUrl, {
-            method: "POST",
+        // Log the actual error response from npoint to help debugging
+        const errorText = await response.text();
+        console.error(`npoint write error (${response.status}): ${errorText}`);
+        
+        // Only try PUT as fallback if POST failed with 405
+        if (response.status === 405) {
+          const putResponse = await fetch(this.npointUrl, {
+            method: "PUT",
             headers,
             body: JSON.stringify(data)
           });
-          if (!postResponse.ok) {
-            throw new Error(`Failed to write to npoint (POST): ${postResponse.statusText}`);
+          if (!putResponse.ok) {
+            throw new Error(`Failed to write to npoint (PUT fallback): ${putResponse.statusText}`);
           }
           return;
         }
