@@ -59,36 +59,17 @@ export class JsonStorage implements IStorage {
     try {
       const headers: Record<string, string> = { "Content-Type": "application/json" };
       
-      // Attempt 1: Standard POST (which creates a new bin version usually)
       console.log(`Attempting POST to ${this.npointUrl}`);
-      let response = await fetch(this.npointUrl, {
+      const response = await fetch(this.npointUrl, {
         method: "POST",
         headers,
         body: JSON.stringify(data)
       });
-      
-      // If POST fails with 401/405, try POSTing to the root if we only have a bin URL
-      if (!response.ok) {
-        const errorText = await response.text();
-        console.error(`npoint POST error (${response.status}): ${errorText}`);
-        
-        // Attempt 2: POST to the base URL if the URL is a specific bin
-        // npoint URLs are usually https://api.npoint.io/<id>
-        // Writing to an existing bin sometimes requires it to be unlocked or using the edit URL
-        
-        console.log(`Attempting PUT to ${this.npointUrl}`);
-        response = await fetch(this.npointUrl, {
-          method: "PUT",
-          headers,
-          body: JSON.stringify(data)
-        });
-      }
 
       if (!response.ok) {
         const errorText = await response.text();
         console.error(`npoint final write error (${response.status}): ${errorText}`);
         
-        // If we still get 401, it's a configuration issue with the specific bin
         if (response.status === 401) {
           throw new Error("npoint.io authorization failed. Please ensure the JSON bin is 'Unlocked' or provide a correct URL.");
         }
