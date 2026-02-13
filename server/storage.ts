@@ -59,29 +59,38 @@ export class JsonStorage implements IStorage {
     try {
       const headers: Record<string, string> = { "Content-Type": "application/json" };
       
-      // Standard POST is the most basic and reliable for npoint.io bins
-      const response = await fetch(this.npointUrl, {
+      // Attempt 1: Standard POST (which creates a new bin version usually)
+      console.log(`Attempting POST to ${this.npointUrl}`);
+      let response = await fetch(this.npointUrl, {
         method: "POST",
         headers,
         body: JSON.stringify(data)
       });
       
+      // If POST fails with 401/405, try POSTing to the root if we only have a bin URL
       if (!response.ok) {
-        // Log the actual error response from npoint to help debugging
         const errorText = await response.text();
-        console.error(`npoint write error (${response.status}): ${errorText}`);
+        console.error(`npoint POST error (${response.status}): ${errorText}`);
         
-        // Only try PUT as fallback if POST failed with 405
-        if (response.status === 405) {
-          const putResponse = await fetch(this.npointUrl, {
-            method: "PUT",
-            headers,
-            body: JSON.stringify(data)
-          });
-          if (!putResponse.ok) {
-            throw new Error(`Failed to write to npoint (PUT fallback): ${putResponse.statusText}`);
-          }
-          return;
+        // Attempt 2: POST to the base URL if the URL is a specific bin
+        // npoint URLs are usually https://api.npoint.io/<id>
+        // Writing to an existing bin sometimes requires it to be unlocked or using the edit URL
+        
+        console.log(`Attempting PUT to ${this.npointUrl}`);
+        response = await fetch(this.npointUrl, {
+          method: "PUT",
+          headers,
+          body: JSON.stringify(data)
+        });
+      }
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error(`npoint final write error (${response.status}): ${errorText}`);
+        
+        // If we still get 401, it's a configuration issue with the specific bin
+        if (response.status === 401) {
+          throw new Error("npoint.io authorization failed. Please ensure the JSON bin is 'Unlocked' or provide a correct URL.");
         }
         throw new Error(`Failed to write to npoint (${response.status}): ${response.statusText}`);
       }
