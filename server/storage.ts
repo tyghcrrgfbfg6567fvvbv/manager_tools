@@ -68,10 +68,10 @@ export class JsonStorage implements IStorage {
 
       if (!response.ok) {
         const errorText = await response.text();
-        console.error(`npoint final write error (${response.status}): ${errorText}`);
+        console.error(`npoint write error (${response.status}): ${errorText}`);
         
-        if (response.status === 401) {
-          throw new Error("npoint.io authorization failed. Please ensure the JSON bin is 'Unlocked' or provide a correct URL.");
+        if (response.status === 401 || response.status === 403) {
+          throw new Error("npoint.io authorization failed. Please ensure the JSON bin is 'Unlocked' or check your API key if required.");
         }
         throw new Error(`Failed to write to npoint (${response.status}): ${response.statusText}`);
       }
