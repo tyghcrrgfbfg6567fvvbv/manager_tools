@@ -66,6 +66,7 @@ export class JsonStorage implements IStorage {
         body: JSON.stringify(data)
       });
 
+      // If POST fails with 401 or 405, it might be an existing bin that requires PUT
       if (response.status === 401 || response.status === 405) {
         console.log(`POST failed with ${response.status}, attempting PUT to ${this.npointUrl}`);
         response = await fetch(this.npointUrl, {
@@ -77,10 +78,13 @@ export class JsonStorage implements IStorage {
 
       if (!response.ok) {
         const errorText = await response.text();
-        console.error(`npoint write error (${response.status}): ${errorText}`);
+        console.error(`npoint write error (${response.status}): ${errorText.substring(0, 100)}`);
         
         if (response.status === 401 || response.status === 403) {
-          throw new Error("npoint.io authorization failed. Please ensure the JSON bin is 'Unlocked' or check your API key if required.");
+          throw new Error("npoint.io authorization failed. Please ensure the JSON bin is 'Unlocked' on npoint.io and the URL is correct.");
+        }
+        if (response.status === 500) {
+          throw new Error("npoint.io returned a 500 error. This often means the bin is locked or the request was rejected. Please double-check your bin settings on npoint.io.");
         }
         throw new Error(`Failed to write to npoint (${response.status}): ${response.statusText}`);
       }
