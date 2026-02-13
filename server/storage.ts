@@ -1,5 +1,4 @@
-import { writeFile, readFile } from "fs/promises";
-import { existsSync } from "fs";
+import fetch from "node-fetch";
 import {
   type Tool,
   type Entry,
@@ -30,25 +29,46 @@ export interface IStorage {
 }
 
 export class JsonStorage implements IStorage {
-  private filePath = "data.json";
+  private npointUrl = process.env.NPOINT_API_URL;
 
   private async read(): Promise<StorageData> {
-    if (!existsSync(this.filePath)) {
-      const initial: StorageData = { 
-        tools: [], 
-        entries: [], 
-        toolUsages: [], 
-        nextIds: { tools: 1, entries: 1, toolUsages: 1 } 
-      };
-      await this.write(initial);
-      return initial;
+    if (!this.npointUrl) {
+      throw new Error("NPOINT_API_URL is not defined");
     }
-    const content = await readFile(this.filePath, "utf-8");
-    return JSON.parse(content);
+    try {
+      const response = await fetch(this.npointUrl);
+      if (!response.ok) {
+        throw new Error(`Failed to fetch from npoint: ${response.statusText}`);
+      }
+      return await response.json() as StorageData;
+    } catch (error) {
+      console.error("Error reading from npoint:", error);
+      return {
+        tools: [],
+        entries: [],
+        toolUsages: [],
+        nextIds: { tools: 1, entries: 1, toolUsages: 1 }
+      };
+    }
   }
 
   private async write(data: StorageData): Promise<void> {
-    await writeFile(this.filePath, JSON.stringify(data, null, 2));
+    if (!this.npointUrl) {
+      throw new Error("NPOINT_API_URL is not defined");
+    }
+    try {
+      const response = await fetch(this.npointUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+      if (!response.ok) {
+        throw new Error(`Failed to write to npoint: ${response.statusText}`);
+      }
+    } catch (error) {
+      console.error("Error writing to npoint:", error);
+      throw error;
+    }
   }
 
   async getTools(): Promise<Tool[]> {
