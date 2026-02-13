@@ -57,13 +57,29 @@ export class JsonStorage implements IStorage {
       throw new Error("NPOINT_API_URL is not defined");
     }
     try {
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      
+      // Use standard PUT for npoint.io updates as it is most commonly supported for bins
       const response = await fetch(this.npointUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+        method: "PUT",
+        headers,
         body: JSON.stringify(data)
       });
+      
       if (!response.ok) {
-        throw new Error(`Failed to write to npoint: ${response.statusText}`);
+        // Fallback to POST if PUT is not allowed
+        if (response.status === 405 || response.status === 401) {
+          const postResponse = await fetch(this.npointUrl, {
+            method: "POST",
+            headers,
+            body: JSON.stringify(data)
+          });
+          if (!postResponse.ok) {
+            throw new Error(`Failed to write to npoint (POST): ${postResponse.statusText}`);
+          }
+          return;
+        }
+        throw new Error(`Failed to write to npoint (${response.status}): ${response.statusText}`);
       }
     } catch (error) {
       console.error("Error writing to npoint:", error);
