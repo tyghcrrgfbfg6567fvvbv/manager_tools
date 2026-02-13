@@ -60,11 +60,20 @@ export class JsonStorage implements IStorage {
       const headers: Record<string, string> = { "Content-Type": "application/json" };
       
       console.log(`Attempting POST to ${this.npointUrl}`);
-      const response = await fetch(this.npointUrl, {
+      let response = await fetch(this.npointUrl, {
         method: "POST",
         headers,
         body: JSON.stringify(data)
       });
+
+      if (response.status === 401 || response.status === 405) {
+        console.log(`POST failed with ${response.status}, attempting PUT to ${this.npointUrl}`);
+        response = await fetch(this.npointUrl, {
+          method: "PUT",
+          headers,
+          body: JSON.stringify(data)
+        });
+      }
 
       if (!response.ok) {
         const errorText = await response.text();
