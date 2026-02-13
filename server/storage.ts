@@ -78,7 +78,13 @@ export class JsonStorage implements IStorage {
 
   async createTool(tool: CreateToolRequest): Promise<Tool> {
     const data = await this.read();
-    const newTool: Tool = { ...tool, id: data.nextIds.tools++, isActive: true };
+    const newTool: Tool = {
+      ...tool,
+      id: data.nextIds.tools++,
+      isActive: true,
+      class: tool.class ?? null,
+      room: tool.room ?? null
+    };
     data.tools.push(newTool);
     await this.write(data);
     return newTool;
