@@ -1,19 +1,31 @@
 {
   "tools": [
-    {
-      "name": "Hammer",
-      "class": "",
-      "room": "",
-      "id": 1,
-      "isActive": true
-    },
-    {
-      "name": "Wire cutter",
-      "class": "",
-      "room": "",
-      "id": 2,
-      "isActive": true
-    }
+    { "name": "Digital multimeter", "class": "", "room": "", "id": 1, "isActive": true },
+    { "name": "T-RMS multimeter", "class": "", "room": "", "id": 2, "isActive": true },
+    { "name": "Clamp meter", "class": "", "room": "", "id": 3, "isActive": true },
+    { "name": "Automatic wire stripper", "class": "", "room": "", "id": 4, "isActive": true },
+    { "name": "Long nose pliers", "class": "", "room": "", "id": 5, "isActive": true },
+    { "name": "Flat nose pliers", "class": "","room": "", "id": 6, "isActive": true },
+    { "name": "Portable single-phase watt meter", "class": "", "room": "", "id": 7, "isActive": true },
+    { "name": "Tester", "class": "", "room": "", "id": 8, "isActive": true },
+    { "name": "D.C. ammeter", "class": "", "room": "", "id": 9, "isActive": true },
+    { "name": "H.R.C. fuse link", "class": "", "room": "", "id": 10, "isActive": true },
+    { "name": "Hz meter (Frequency meter)", "class": "", "room": "", "id": 11, "isActive": true },
+    { "name": "Crimping tool", "class": "", "room": "", "id": 12, "isActive": true },
+    { "name": "Screw driver", "class": "", "room": "", "id": 13, "isActive": true },
+    { "name": "Soldering iron", "class": "", "room": "", "id": 14, "isActive": true },
+    { "name": "G-clamp", "class": "", "room": "", "id": 15, "isActive": true },
+    { "name": "C-clamp", "class": "", "room": "", "id": 16, "isActive": true },
+    { "name": "Adjustable wrench", "class": "", "room": "", "id": 17, "isActive": true },
+    { "name": "Ohm meter", "class": "", "room": "", "id": 18, "isActive": true },
+    { "name": "Adjustable hacksaw", "class": "", "room": "", "id": 19, "isActive": true },
+    { "name": "Cross peen hammer", "class": "", "room": "", "id": 20, "isActive": true },
+    { "name": "Ball peen hammer", "class": "", "room": "", "id": 21, "isActive": true },
+    { "name": "Hand drill machine", "class": "", "room": "", "id": 22, "isActive": true },
+    { "name": "Flat metal file", "class": "", "room": "", "id": 23, "isActive": true },
+    { "name": "Wire stripper", "class": "", "room": "", "id": 24, "isActive": true },
+    { "name": "Utility knife", "class": "", "room": "", "id": 25, "isActive": true },
+    { "name": "Tin snips (Metal shears)", "class": "", "room": "", "id": 26, "isActive": true }
   ],
   "entries": [
     {
@@ -22,16 +34,36 @@
     }
   ],
   "toolUsages": [
-    {
-      "id": 1,
-      "entryId": 1,
-      "toolId": 1,
-      "used": false
-    }
+    { "id": 1, "entryId": 1, "toolId": 1, "used": false },
+    { "id": 2, "entryId": 1, "toolId": 2, "used": false },
+    { "id": 3, "entryId": 1, "toolId": 3, "used": false },
+    { "id": 4, "entryId": 1, "toolId": 4, "used": false },
+    { "id": 5, "entryId": 1, "toolId": 5, "used": false },
+    { "id": 6, "entryId": 1, "toolId": 6, "used": false },
+    { "id": 7, "entryId": 1, "toolId": 7, "used": false },
+    { "id": 8, "entryId": 1, "toolId": 8, "used": false },
+    { "id": 9, "entryId": 1, "toolId": 9, "used": false },
+    { "id": 10, "entryId": 1, "toolId": 10, "used": false },
+    { "id": 11, "entryId": 1, "toolId": 11, "used": false },
+    { "id": 12, "entryId": 1, "toolId": 12, "used": false },
+    { "id": 13, "entryId": 1, "toolId": 13, "used": false },
+    { "id": 14, "entryId": 1, "toolId": 14, "used": false },
+    { "id": 15, "entryId": 1, "toolId": 15, "used": false },
+    { "id": 16, "entryId": 1, "toolId": 16, "used": false },
+    { "id": 17, "entryId": 1, "toolId": 17, "used": false },
+    { "id": 18, "entryId": 1, "toolId": 18, "used": false },
+    { "id": 19, "entryId": 1, "toolId": 19, "used": false },
+    { "id": 20, "entryId": 1, "toolId": 20, "used": false },
+    { "id": 21, "entryId": 1, "toolId": 21, "used": false },
+    { "id": 22, "entryId": 1, "toolId": 22, "used": false },
+    { "id": 23, "entryId": 1, "toolId": 23, "used": false },
+    { "id": 24, "entryId": 1, "toolId": 24, "used": false },
+    { "id": 25, "entryId": 1, "toolId": 25, "used": false },
+    { "id": 26, "entryId": 1, "toolId": 26, "used": false }
   ],
   "nextIds": {
-    "tools": 3,
+    "tools": 27,
     "entries": 2,
-    "toolUsages": 2
+    "toolUsages": 27
   }
 }
