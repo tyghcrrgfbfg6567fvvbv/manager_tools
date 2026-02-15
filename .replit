@@ -37,3 +37,9 @@ author = "agent"
 task = "shell.exec"
 args = "npm run dev"
 waitForPort = 5000
+
+[userenv]
+
+[userenv.shared]
+JSONBIN_BIN_ID = "6991a88cd0ea881f40bc0a5a"
+JSONBIN_API_KEY = "$2a$10$9sMz7j2iiIWGMezYadXaT.OQyckbQVaDTKoEtgBjC/goHMSeLbfTy"

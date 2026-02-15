@@ -29,20 +29,27 @@ export interface IStorage {
 }
 
 export class JsonStorage implements IStorage {
-  private npointUrl = process.env.NPOINT_API_URL;
+  private apiKey = process.env.JSONBIN_API_KEY;
+  private binId = process.env.JSONBIN_BIN_ID;
+  private baseUrl = "https://api.jsonbin.io/v3/b";
 
   private async read(): Promise<StorageData> {
-    if (!this.npointUrl) {
-      throw new Error("NPOINT_API_URL is not defined");
+    if (!this.apiKey || !this.binId) {
+      throw new Error("JSONBIN_API_KEY or JSONBIN_BIN_ID is not defined");
     }
     try {
-      const response = await fetch(this.npointUrl);
+      const response = await fetch(`${this.baseUrl}/${this.binId}/latest`, {
+        headers: {
+          "X-Master-Key": this.apiKey
+        }
+      });
       if (!response.ok) {
-        throw new Error(`Failed to fetch from npoint: ${response.statusText}`);
+        throw new Error(`Failed to fetch from jsonbin: ${response.statusText}`);
       }
-      return await response.json() as StorageData;
+      const result = await response.json() as any;
+      return result.record as StorageData;
     } catch (error) {
-      console.error("Error reading from npoint:", error);
+      console.error("Error reading from jsonbin:", error);
       return {
         tools: [],
         entries: [],
@@ -53,43 +60,26 @@ export class JsonStorage implements IStorage {
   }
 
   private async write(data: StorageData): Promise<void> {
-    if (!this.npointUrl) {
-      throw new Error("NPOINT_API_URL is not defined");
+    if (!this.apiKey || !this.binId) {
+      throw new Error("JSONBIN_API_KEY or JSONBIN_BIN_ID is not defined");
     }
     try {
-      const headers: Record<string, string> = { "Content-Type": "application/json" };
-      
-      console.log(`Attempting POST to ${this.npointUrl}`);
-      let response = await fetch(this.npointUrl, {
-        method: "POST",
-        headers,
+      const response = await fetch(`${this.baseUrl}/${this.binId}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Master-Key": this.apiKey
+        },
         body: JSON.stringify(data)
       });
 
-      // If POST fails with 401 or 405, it might be an existing bin that requires PUT
-      if (response.status === 401 || response.status === 405) {
-        console.log(`POST failed with ${response.status}, attempting PUT to ${this.npointUrl}`);
-        response = await fetch(this.npointUrl, {
-          method: "PUT",
-          headers,
-          body: JSON.stringify(data)
-        });
-      }
-
       if (!response.ok) {
         const errorText = await response.text();
-        console.error(`npoint write error (${response.status}): ${errorText.substring(0, 100)}`);
-        
-        if (response.status === 401 || response.status === 403) {
-          throw new Error("npoint.io authorization failed. Please ensure the JSON bin is 'Unlocked' on npoint.io and the URL is correct.");
-        }
-        if (response.status === 500) {
-          throw new Error("npoint.io returned a 500 error. This often means the bin is locked or the request was rejected. Please double-check your bin settings on npoint.io.");
-        }
-        throw new Error(`Failed to write to npoint (${response.status}): ${response.statusText}`);
+        console.error(`jsonbin write error (${response.status}): ${errorText.substring(0, 100)}`);
+        throw new Error(`Failed to write to jsonbin (${response.status}): ${response.statusText}`);
       }
     } catch (error) {
-      console.error("Error writing to npoint:", error);
+      console.error("Error writing to jsonbin:", error);
       throw error;
     }
   }
