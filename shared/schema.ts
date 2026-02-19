@@ -24,6 +24,7 @@ export const toolUsages = pgTable("tool_usages", {
   entryId: serial("entry_id").references(() => entries.id, { onDelete: 'cascade' }),
   toolId: serial("tool_id").references(() => tools.id, { onDelete: 'cascade' }),
   used: boolean("used").default(false).notNull(),
+  quantity: serial("quantity").default(0).notNull(),
 });
 
 // === RELATIONS ===
@@ -53,6 +54,27 @@ export const insertToolSchema = createInsertSchema(tools).omit({ id: true, isAct
 export const insertEntrySchema = createInsertSchema(entries).omit({ id: true });
 export const insertToolUsageSchema = createInsertSchema(toolUsages).omit({ id: true });
 
+export const selectToolSchema = z.object({
+  id: z.number(),
+  name: z.string(),
+  class: z.string().nullable(),
+  room: z.string().nullable(),
+  isActive: z.boolean().nullable(),
+});
+
+export const selectEntrySchema = z.object({
+  id: z.number(),
+  date: z.string(),
+});
+
+export const selectToolUsageSchema = z.object({
+  id: z.number(),
+  entryId: z.number(),
+  toolId: z.number(),
+  used: z.boolean(),
+  quantity: z.number(),
+});
+
 // === EXPLICIT API CONTRACT TYPES ===
 
 export type Tool = typeof tools.$inferSelect;
@@ -64,9 +86,13 @@ export interface DailyEntryResponse extends Entry {
   usages: {
     toolId: number;
     used: boolean;
+    quantity: number;
   }[];
 }
 
 export type CreateToolRequest = z.infer<typeof insertToolSchema>;
-export type CreateEntryRequest = z.infer<typeof insertEntrySchema>;
-export type UpdateUsageRequest = { used: boolean };
+export type CreateEntryRequest = {
+  date: string;
+  usages?: { toolId: number; used: boolean; quantity?: number }[];
+};
+export type UpdateUsageRequest = { used: boolean; quantity?: number };

@@ -1,5 +1,11 @@
 import { z } from 'zod';
-import { insertToolSchema, insertEntrySchema, tools, entries, toolUsages } from './schema';
+import { 
+  insertToolSchema, 
+  insertEntrySchema, 
+  selectToolSchema, 
+  selectEntrySchema, 
+  selectToolUsageSchema 
+} from './schema';
 
 // ============================================
 // SHARED ERROR SCHEMAS
@@ -26,7 +32,7 @@ export const api = {
       method: 'GET' as const,
       path: '/api/tools' as const,
       responses: {
-        200: z.array(z.custom<typeof tools.$inferSelect>()),
+        200: z.array(selectToolSchema),
       },
     },
     create: {
@@ -34,7 +40,7 @@ export const api = {
       path: '/api/tools' as const,
       input: insertToolSchema,
       responses: {
-        201: z.custom<typeof tools.$inferSelect>(),
+        201: selectToolSchema,
         400: errorSchemas.validation,
       },
     },
@@ -52,14 +58,13 @@ export const api = {
       method: 'GET' as const,
       path: '/api/entries' as const,
       responses: {
-        200: z.array(z.object({
-          id: z.number(),
-          date: z.string(),
+        200: z.array(z.intersection(selectEntrySchema, z.object({
           usages: z.array(z.object({
             toolId: z.number(),
-            used: z.boolean()
+            used: z.boolean(),
+            quantity: z.number()
           }))
-        })),
+        }))),
       },
     },
     create: {
@@ -70,18 +75,18 @@ export const api = {
         // Optional: initial usages can be passed, or defaulted to false
         usages: z.array(z.object({
           toolId: z.number(),
-          used: z.boolean()
+          used: z.boolean(),
+          quantity: z.number().optional()
         })).optional()
       }),
       responses: {
-        201: z.object({
-          id: z.number(),
-          date: z.string(),
+        201: z.intersection(selectEntrySchema, z.object({
           usages: z.array(z.object({
             toolId: z.number(),
-            used: z.boolean()
+            used: z.boolean(),
+            quantity: z.number()
           }))
-        }),
+        })),
         409: errorSchemas.conflict,
         400: errorSchemas.validation,
       },
@@ -89,9 +94,12 @@ export const api = {
     updateUsage: {
       method: 'PATCH' as const,
       path: '/api/entries/:entryId/tools/:toolId' as const,
-      input: z.object({ used: z.boolean() }),
+      input: z.object({ 
+        used: z.boolean(),
+        quantity: z.number().optional()
+      }),
       responses: {
-        200: z.custom<typeof toolUsages.$inferSelect>(),
+        200: selectToolUsageSchema,
         404: errorSchemas.notFound,
       },
     }

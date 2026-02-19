@@ -64,8 +64,8 @@ export async function registerRoutes(
   app.patch(api.entries.updateUsage.path, async (req, res) => {
     const entryId = Number(req.params.entryId);
     const toolId = Number(req.params.toolId);
-    const { used } = req.body;
-    const updated = await storage.updateToolUsage(entryId, toolId, used);
+    const { used, quantity } = req.body;
+    const updated = await storage.updateToolUsage(entryId, toolId, used, quantity);
     res.json(updated);
   });
 

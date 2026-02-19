@@ -62,21 +62,22 @@ export function MobileNav() {
   const links = [
     { href: "/", label: "Tracker", icon: LayoutGrid },
     { href: "/tools", label: "Tools", icon: Wrench },
+    { href: "/stats", label: "Stats", icon: BarChart3 },
   ];
 
   return (
-    <div className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-border p-2 z-50 flex justify-around items-center shadow-[0_-4px_12px_rgba(0,0,0,0.05)]">
+    <div className="md:hidden fixed bottom-0 left-0 right-0 bg-white/80 backdrop-blur-lg border-t border-border p-2 z-50 flex justify-around items-center shadow-[0_-4px_12px_rgba(0,0,0,0.05)] pb-safe">
       {links.map((link) => {
         const Icon = link.icon;
         const isActive = location === link.href;
         return (
           <Link key={link.href} href={link.href}>
             <div className={cn(
-              "flex flex-col items-center gap-1 p-2 rounded-lg min-w-[4rem]",
-              isActive ? "text-primary" : "text-muted-foreground"
+              "flex flex-col items-center gap-1 p-2 rounded-xl min-w-[4rem] transition-all active:scale-95",
+              isActive ? "text-primary bg-primary/5" : "text-muted-foreground"
             )}>
-              <Icon className={cn("w-6 h-6", isActive && "fill-current/20")} />
-              <span className="text-xs font-medium">{link.label}</span>
+              <Icon className={cn("w-6 h-6", isActive && "fill-current/10")} />
+              <span className="text-[10px] font-bold uppercase tracking-tight">{link.label}</span>
             </div>
           </Link>
         );
